@@ -1,0 +1,78 @@
+# =============================================================================
+# cc-connect 配置文件模板（推荐直接运行 `python setup_wizard.py` 自动生成 config.toml）
+# =============================================================================
+
+language = "zh"
+data_dir = "./data"
+
+[log]
+level = "info"
+
+[display]
+mode = "compact"
+thinking_messages = false
+tool_messages = false
+reply_footer = false
+show_context_indicator = false
+hide_agent_footer = true
+
+[rate_limit]
+max_messages = 0
+window_secs = 60
+
+[management]
+enabled = true
+port = 9820
+token = "CHANGE_ME_MANAGEMENT_TOKEN"
+
+[[projects]]
+name = "qq-gemini-acp"
+agent_session_idle_timeout_mins = 60
+reset_on_idle_mins = 240
+show_workdir_indicator = false
+inject_sender = true
+admin_from = "2000000000"
+
+[projects.auto_compress]
+enabled = true
+max_tokens = 120000
+min_gap_mins = 15
+hard_max_tokens = 200000
+hard_min_gap_mins = 3
+allow_heuristic = false
+
+[projects.users]
+default_role = "member"
+
+[projects.users.roles.admin]
+user_ids = ["2000000000"]
+disabled_commands = []
+rate_limit = { max_messages = 0, window_secs = 60 }
+
+[projects.users.roles.member]
+user_ids = ["*"]
+disabled_commands = ["*"]
+rate_limit = { max_messages = 0, window_secs = 60 }
+
+[projects.agent]
+type = "acp"
+
+[projects.agent.options]
+group_session_max_turns = 24
+group_session_max_tokens = 90000
+work_dir = "./workspace"
+cmd = "python3"
+args = ["./agy-acp-wrapper.py"]
+mode = "default"
+display_name = "Antigravity ACP"
+
+[[projects.platforms]]
+type = "qq"
+
+[projects.platforms.options]
+ws_url = "ws://127.0.0.1:3002"
+token = "CHANGE_ME_NAPCAT_TOKEN"
+http_url = "http://127.0.0.1:3000"
+allow_from = "*"
+require_mention = false
+share_session_in_channel = true

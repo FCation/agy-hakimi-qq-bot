@@ -1,0 +1,11 @@
+[Unit]
+Description=Run Gemini Web2API Cookie Keepalive every 20 minutes
+
+[Timer]
+OnBootSec=3min
+OnUnitActiveSec=20min
+AccuracySec=1min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

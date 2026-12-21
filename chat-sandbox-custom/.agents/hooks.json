@@ -1,0 +1,1 @@
+{"hakimi": {"PreToolUse": [{"matcher": "*", "hooks": [{"type": "command", "command": "python3 ../../agy_chat_search.py"}]}]}}

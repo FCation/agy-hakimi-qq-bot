@@ -1,0 +1,241 @@
+{
+  "version": 1,
+  "updated_at": "2026-12-18T06:49:43+00:00",
+  "limits": {
+    "max_actions_per_turn": 3,
+    "max_at_per_msg": 3,
+    "max_images_per_turn": 2,
+    "max_ban_secs": 86400,
+    "poke_cooldown_secs": 15,
+    "allowed_local_image_dirs": [
+      "workspace"
+    ]
+  },
+  "global": {
+    "recall_self": {
+      "enabled": true,
+      "roles": {
+        "admin": true,
+        "member": true,
+        "autonomous": true
+      }
+    },
+    "recall_others": {
+      "enabled": true,
+      "roles": {
+        "admin": true,
+        "member": false,
+        "autonomous": true
+      }
+    },
+    "at_member": {
+      "enabled": true,
+      "roles": {
+        "admin": true,
+        "member": true,
+        "autonomous": true
+      }
+    },
+    "at_all": {
+      "enabled": false,
+      "roles": {
+        "admin": true,
+        "member": false,
+        "autonomous": false
+      }
+    },
+    "send_image_url": {
+      "enabled": true,
+      "roles": {
+        "admin": true,
+        "member": true,
+        "autonomous": false
+      }
+    },
+    "send_image_local": {
+      "enabled": true,
+      "roles": {
+        "admin": true,
+        "member": false,
+        "autonomous": false
+      }
+    },
+    "sticker_library_read": {
+      "enabled": true,
+      "roles": {
+        "admin": true,
+        "member": true,
+        "autonomous": false
+      }
+    },
+    "sticker_library_write": {
+      "enabled": true,
+      "roles": {
+        "admin": true,
+        "member": false,
+        "autonomous": false
+      }
+    },
+    "sticker_library_global_write": {
+      "enabled": true,
+      "roles": {
+        "admin": true,
+        "member": false,
+        "autonomous": false
+      }
+    },
+    "sticker_library_model": {
+      "enabled": true,
+      "roles": {
+        "admin": true,
+        "member": true,
+        "autonomous": true
+      }
+    },
+    "image_transform": {
+      "enabled": true,
+      "roles": {
+        "admin": true,
+        "member": true,
+        "autonomous": false
+      }
+    },
+    "send_sticker_reply": {
+      "enabled": true,
+      "roles": {
+        "admin": true,
+        "member": true,
+        "autonomous": true
+      }
+    },
+    "reply_quote": {
+      "enabled": true,
+      "roles": {
+        "admin": true,
+        "member": true,
+        "autonomous": true
+      }
+    },
+    "poke": {
+      "enabled": true,
+      "roles": {
+        "admin": true,
+        "member": true,
+        "autonomous": true
+      }
+    },
+    "emoji_react": {
+      "enabled": true,
+      "roles": {
+        "admin": true,
+        "member": true,
+        "autonomous": true
+      }
+    },
+    "group_ban": {
+      "enabled": true,
+      "roles": {
+        "admin": true,
+        "member": false,
+        "autonomous": true
+      }
+    },
+    "group_self_ban": {
+      "enabled": true,
+      "roles": {
+        "admin": true,
+        "member": true,
+        "autonomous": false
+      }
+    },
+    "group_kick": {
+      "enabled": true,
+      "roles": {
+        "admin": true,
+        "member": false,
+        "autonomous": false
+      }
+    },
+    "group_card": {
+      "enabled": false,
+      "roles": {
+        "admin": false,
+        "member": false,
+        "autonomous": false
+      }
+    },
+    "group_essence": {
+      "enabled": true,
+      "roles": {
+        "admin": true,
+        "member": false,
+        "autonomous": true
+      }
+    },
+    "group_join_approve": {
+      "enabled": true,
+      "roles": {
+        "admin": true,
+        "member": false,
+        "autonomous": true
+      }
+    },
+    "repeat_follow": {
+      "enabled": true,
+      "roles": {
+        "admin": true,
+        "member": true,
+        "autonomous": true
+      }
+    },
+    "forward_long_msg": {
+      "enabled": true,
+      "roles": {
+        "admin": true,
+        "member": true,
+        "autonomous": true
+      }
+    },
+    "web_search": {
+      "enabled": true,
+      "roles": {
+        "admin": true,
+        "member": true,
+        "autonomous": true
+      }
+    },
+    "chat_history_lookup": {
+      "enabled": true,
+      "roles": {
+        "admin": true,
+        "member": true,
+        "autonomous": true
+      }
+    },
+    "song_guess": {
+      "enabled": false,
+      "roles": {
+        "admin": false,
+        "member": false,
+        "autonomous": false
+      }
+    },
+    "usage_lookup": {
+      "enabled": true,
+      "roles": {
+        "admin": true,
+        "member": true,
+        "autonomous": true
+      }
+    },
+    "admin_dm_local_tools": {
+      "enabled": true,
+      "roles": {
+        "admin": true,
+        "member": false,
+        "autonomous": false
+      }
+    }
+  },
+  "groups": {}
+}

@@ -1,0 +1,2065 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/png" href="/avatar.png">
+<link rel="apple-touch-icon" href="/avatar.png">
+<title>Hakimi 控制面板</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --accent: #0066e6;
+  --accent-hover: #0052bd;
+  --accent-soft: rgba(0, 102, 230, 0.09);
+  --accent-ring: rgba(0, 102, 230, 0.24);
+  --accent-2: #6d28d9;
+  --bg: #f5f6f9;
+  --bg-elevated: #ffffff;
+  --bg-subtle: #f1f3f7;
+  --bg-hover: #eaedf4;
+  --header-bg: rgba(255, 255, 255, 0.84);
+  --border: #e3e7f0;
+  --border-strong: #cdd4e3;
+  --ink: #111827;
+  --ink-2: #4b5563;
+  --ink-3: #838ea3;
+  --accent-text: #ffffff;
+  --success: #059669;
+  --success-soft: rgba(5, 150, 105, 0.11);
+  --warn: #d97706;
+  --danger: #e11d48;
+  --danger-soft: rgba(225, 29, 72, 0.1);
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.08);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --header-h: 58px;
+  --sidebar-w: 248px;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --chat-bar: #0070f3;
+  --memory-bar: #10b981;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) {
+    --accent: #0070f3;
+    --accent-hover: #1e82ff;
+    --accent-soft: rgba(0, 112, 243, 0.16);
+    --accent-ring: rgba(0, 112, 243, 0.32);
+    --accent-2: #8b5cf6;
+    --bg: #050507;
+    --bg-elevated: #0c0d11;
+    --bg-subtle: #13151c;
+    --bg-hover: #191c25;
+    --header-bg: rgba(8, 9, 13, 0.84);
+    --border: #222633;
+    --border-strong: #33394a;
+    --ink: #f1f3f8;
+    --ink-2: #9aa3b5;
+    --ink-3: #687185;
+    --accent-text: #ffffff;
+    --success: #34d399;
+    --success-soft: rgba(52, 211, 153, 0.14);
+    --warn: #f59e0b;
+    --danger: #fb7185;
+    --danger-soft: rgba(251, 113, 133, 0.14);
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+    --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.48);
+    --chat-bar: #3291ff;
+    --memory-bar: #34d399;
+  }
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+  color-scheme: dark;
+  --accent: #0070f3;
+  --accent-hover: #1e82ff;
+  --accent-soft: rgba(0, 112, 243, 0.16);
+  --accent-ring: rgba(0, 112, 243, 0.32);
+  --accent-2: #8b5cf6;
+  --bg: #050507;
+  --bg-elevated: #0c0d11;
+  --bg-subtle: #13151c;
+  --bg-hover: #191c25;
+  --header-bg: rgba(8, 9, 13, 0.84);
+  --border: #222633;
+  --border-strong: #33394a;
+  --ink: #f1f3f8;
+  --ink-2: #9aa3b5;
+  --ink-3: #687185;
+  --accent-text: #ffffff;
+  --success: #34d399;
+  --success-soft: rgba(52, 211, 153, 0.14);
+  --warn: #f59e0b;
+  --danger: #fb7185;
+  --danger-soft: rgba(251, 113, 133, 0.14);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.48);
+  --chat-bar: #3291ff;
+  --memory-bar: #34d399;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) {
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { height: 100%; }
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--ink);
+  font: 14px/1.6 'Inter', 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* SnowLuma-inspired subtle ambient radial aura */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(480px 320px at 14% 0%, var(--accent-soft), transparent 72%),
+    radial-gradient(420px 280px at 88% 10%, rgba(121, 40, 202, 0.07), transparent 74%);
+}
+
+[hidden] { display: none !important; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+:is(a, button, summary, input, select, textarea):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* App Shell */
+.app-shell {
+  position: relative;
+  z-index: 1;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Sticky Frosted Header */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  height: var(--header-h);
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--header-bg);
+  backdrop-filter: blur(16px) saturate(150%);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  border-bottom: 1px solid var(--border);
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.menu-btn {
+  display: none;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  color: var(--ink);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.brand-avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1px solid var(--border);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+  display: block;
+}
+
+.brand-text {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.brand-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.brand-crumb {
+  font-size: 12px;
+  color: var(--ink-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.brand-crumb::before {
+  content: "/";
+  margin-right: 8px;
+  opacity: 0.5;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+/* Chat Power Status Pill */
+#chat-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 600;
+  transition: border-color 0.2s var(--ease), background 0.2s var(--ease), color 0.2s var(--ease);
+}
+
+#chat-toggle::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ink-3);
+  flex-shrink: 0;
+  transition: background 0.2s var(--ease), box-shadow 0.2s var(--ease);
+}
+
+#chat-toggle[aria-checked="true"] {
+  border-color: color-mix(in srgb, var(--success) 55%, var(--border));
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+#chat-toggle[aria-checked="true"]::before {
+  background: var(--success);
+  box-shadow: 0 0 0 3px var(--success-soft);
+}
+
+.theme-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  color: var(--ink-2);
+}
+
+.theme-btn:hover {
+  color: var(--ink);
+  border-color: var(--border-strong);
+  background: var(--bg-hover);
+}
+
+.theme-btn .icon-sun,
+.theme-btn .icon-moon { width: 16px; height: 16px; }
+
+/* Show sun in dark mode (to switch to light), moon in light mode */
+.theme-btn .icon-sun { display: none; }
+.theme-btn .icon-moon { display: block; }
+@media (prefers-color-scheme: dark) {
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-btn .icon-sun { display: block; }
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-btn .icon-moon { display: none; }
+}
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-btn .icon-sun { display: block; }
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-btn .icon-moon { display: none; }
+:root:has(> head > meta[name="color-scheme"][content="light"]) .theme-btn .icon-sun { display: none; }
+:root:has(> head > meta[name="color-scheme"][content="light"]) .theme-btn .icon-moon { display: block; }
+
+.account {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.account a {
+  display: inline-flex;
+  align-items: center;
+  height: 34px;
+  padding: 0 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.account a:hover {
+  color: var(--ink);
+  border-color: var(--border-strong);
+  background: var(--bg-hover);
+  text-decoration: none;
+}
+
+.account form { margin: 0; }
+
+/* Body Grid: Sidebar + Main Content */
+.workspace {
+  flex: 1;
+  display: grid;
+  grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+  min-height: calc(100dvh - var(--header-h));
+}
+
+/* Sidebar */
+.sidebar {
+  position: sticky;
+  top: var(--header-h);
+  height: calc(100dvh - var(--header-h));
+  overflow-y: auto;
+  padding: 14px 12px 24px;
+  background: var(--bg-elevated);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sidebar-mobile-head {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 4px 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.sidebar-mobile-head span {
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.nav-section {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.nav-section-label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 10px 4px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-3);
+  letter-spacing: 0.04em;
+  user-select: none;
+}
+
+.nav-section-label svg {
+  width: 14px;
+  height: 14px;
+  opacity: 0.8;
+  flex-shrink: 0;
+}
+
+.nav-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sidebar a[data-page] {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 36px;
+  padding: 7px 10px 7px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  color: var(--ink-2);
+  font-size: 13.5px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background 0.16s var(--ease), color 0.16s var(--ease), border-color 0.16s var(--ease);
+}
+
+.sidebar a[data-page]::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--border-strong);
+  flex-shrink: 0;
+  transition: background 0.16s var(--ease), transform 0.16s var(--ease);
+}
+
+.sidebar a[data-page]:hover {
+  background: var(--bg-subtle);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.sidebar a[data-page][aria-current="page"] {
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 32%, transparent);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.sidebar a[data-page][aria-current="page"]::before {
+  background: var(--accent);
+  transform: scale(1.18);
+}
+
+.drawer-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 65;
+  background: rgba(0, 0, 0, 0.56);
+  backdrop-filter: blur(3px);
+}
+
+.drawer-backdrop.open { display: block; }
+
+/* Main Content Stage */
+main {
+  min-width: 0;
+  padding: 26px 32px 92px;
+  max-width: 1120px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+@keyframes panelEnter {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+main > article {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 26px 28px;
+  box-shadow: var(--shadow-sm);
+  animation: panelEnter 0.22s var(--ease) both;
+}
+
+main > article[hidden] { display: none; }
+
+h1, h2, h3, p { margin: 0; }
+
+main > article > h2 {
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.3;
+  margin-bottom: 6px;
+}
+
+h3 {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 22px 0 6px;
+  letter-spacing: -0.01em;
+}
+
+.hint {
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.hint + .hint { margin-top: 4px; }
+
+/* Section Dividers Inside Articles */
+#session, #message_filters, #sticker-library, #image-gen-pool, .panel-section {
+  margin-top: 26px;
+  padding-top: 22px;
+  border-top: 1px solid var(--border);
+}
+
+#session > h2, #message_filters > h2, #sticker-library > h2, #image-gen-pool > h2 {
+  font-size: 17px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+/* Related Quick Links */
+.related {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.related a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  color: var(--ink-2);
+  font-size: 12.5px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: border-color 0.16s, color 0.16s, background 0.16s;
+}
+
+.related a:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+  text-decoration: none;
+}
+
+/* Collapsible Advanced Block */
+.advanced, main details {
+  margin-top: 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  padding: 10px 14px;
+}
+
+summary {
+  cursor: pointer;
+  min-height: 28px;
+  display: flex;
+  align-items: center;
+  font-weight: 600;
+  font-size: 13.5px;
+  color: var(--ink);
+  list-style: none;
+  user-select: none;
+}
+
+summary::-webkit-details-marker { display: none; }
+summary::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-right: 1.8px solid var(--ink-2);
+  border-bottom: 1.8px solid var(--ink-2);
+  transform: rotate(-45deg);
+  margin-right: 10px;
+  transition: transform 0.18s var(--ease);
+}
+
+details[open] > summary::before { transform: rotate(45deg); }
+details[open] > summary { margin-bottom: 10px; }
+
+/* Form Controls */
+button, input, textarea, select {
+  font: inherit;
+  color: inherit;
+}
+
+fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-inline-size: 0;
+}
+
+fieldset:disabled { opacity: 0.68; }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 18px;
+  margin: 16px 0;
+}
+
+.stack {
+  display: grid;
+  gap: 12px;
+  margin: 16px 0;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* Checkbox card-row styling */
+label:has(> input[type="checkbox"]) {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  column-gap: 12px;
+  row-gap: 3px;
+  align-items: start;
+  padding: 11px 13px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  cursor: pointer;
+  transition: border-color 0.16s var(--ease), background 0.16s var(--ease);
+}
+
+label:has(> input[type="checkbox"]):hover {
+  border-color: var(--border-strong);
+  background: var(--bg-hover);
+}
+
+label:has(> input[type="checkbox"]:checked) {
+  border-color: color-mix(in srgb, var(--accent) 42%, var(--border));
+}
+
+label:has(> input[type="checkbox"]) > small {
+  grid-column: 2;
+}
+
+label small {
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink-2);
+  display: block;
+}
+
+/* Modern Pure-CSS Switch for Checkboxes */
+input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  width: 38px;
+  height: 22px;
+  margin: 1px 0 0;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-hover);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.2s var(--ease), border-color 0.2s var(--ease);
+}
+
+input[type="checkbox"]::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  transition: transform 0.2s var(--ease);
+}
+
+input[type="checkbox"]:checked {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+input[type="checkbox"]:checked::after {
+  transform: translateX(16px);
+}
+
+input[type="checkbox"]:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Circle checkmark inside permissions table */
+#permissions td input[type="checkbox"] {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  border-radius: 50%;
+  border: 1.8px solid var(--border-strong);
+  background: var(--bg-elevated);
+  vertical-align: middle;
+}
+
+#permissions td input[type="checkbox"]::after {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 2.5px;
+  width: 6px;
+  height: 10px;
+  border: solid #ffffff;
+  border-width: 0 2.2px 2.2px 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  transform: rotate(45deg) scale(0);
+  transition: transform 0.16s var(--ease);
+}
+
+#permissions td input[type="checkbox"]:checked {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+#permissions td input[type="checkbox"]:checked::after {
+  transform: rotate(45deg) scale(1);
+}
+
+#permissions th:not(:first-child),
+#permissions td:not(:first-child) {
+  text-align: center;
+}
+
+input:not([type="checkbox"]),
+textarea,
+select {
+  width: 100%;
+  min-height: 38px;
+  padding: 7px 11px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  color: var(--ink);
+  font-size: 13.5px;
+  transition: border-color 0.16s var(--ease), box-shadow 0.16s var(--ease), background 0.16s var(--ease);
+}
+
+input:not([type="checkbox"]):hover,
+textarea:hover,
+select:hover {
+  border-color: var(--border-strong);
+}
+
+input:not([type="checkbox"]):focus,
+textarea:focus,
+select:focus {
+  outline: none;
+  border-color: var(--accent);
+  background: var(--bg-elevated);
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+
+input[type="number"] { font-variant-numeric: tabular-nums; }
+textarea { display: block; resize: vertical; line-height: 1.55; }
+#persona textarea {
+  min-height: 400px;
+  font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+/* Buttons */
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.16s var(--ease), border-color 0.16s var(--ease), transform 0.12s var(--ease), opacity 0.16s;
+}
+
+button:hover:not(:disabled) {
+  background: var(--bg-hover);
+  border-color: var(--border-strong);
+}
+
+button:active:not(:disabled) { transform: scale(0.98); }
+button:disabled { cursor: not-allowed; opacity: 0.5; }
+
+button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+button.primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+#restart {
+  height: 34px;
+  min-height: 34px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+
+.actions, .toolbar {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+
+.toolbar label {
+  flex: 0 1 auto;
+  min-width: 140px;
+}
+
+.toolbar > label[for] {
+  align-self: center;
+  min-width: auto;
+  margin-right: 2px;
+}
+
+.toolbar > select,
+.toolbar > input {
+  width: auto;
+  min-width: 170px;
+}
+
+/* Tables */
+.table-wrap {
+  overflow-x: auto;
+  margin-top: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+thead th {
+  text-align: left;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-2);
+  background: var(--bg-subtle);
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+td {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+tbody tr:last-child td { border-bottom: 0; }
+tbody tr:not(.category):hover td { background: var(--bg-subtle); }
+
+.category th {
+  text-align: left;
+  padding: 9px 12px 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-bottom: 1px solid var(--border);
+}
+
+.category .cat-label {
+  position: sticky;
+  left: 12px;
+  display: inline-block;
+}
+
+.perm-lock {
+  display: inline-block;
+  font-size: 12px;
+  color: var(--ink-3);
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+}
+
+.qq-stats-table { max-height: 28rem; }
+.qq-stats-table thead th { position: sticky; top: 0; z-index: 2; }
+#permissions .table-wrap select { min-height: 32px; padding: 4px 8px; font-size: 12.5px; width: auto; }
+#qq-stats-rows button { min-height: 28px; padding: 0 10px; font-size: 12px; }
+
+/* Code Chips */
+code {
+  font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, Consolas, monospace;
+  font-size: 0.88em;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+}
+
+/* Usage Chart */
+#hakimi-call-chart {
+  margin: 14px 0;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+}
+
+.call-legend {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 10px;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.call-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.call-legend span::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--chat-bar);
+}
+.call-legend span + span::before { background: var(--memory-bar); }
+
+#hakimi-call-chart .table-wrap {
+  margin-top: 0;
+  border: 0;
+  background: transparent;
+}
+
+#hakimi-call-chart svg {
+  display: block;
+  width: 100%;
+  min-width: 520px;
+  max-height: 260px;
+  color: var(--ink-2);
+}
+
+.call-grid line { stroke: var(--border); stroke-dasharray: 3 3; }
+.call-grid text { fill: currentColor; font-size: 11.5px; }
+.call-chat { fill: var(--chat-bar); rx: 2; }
+.call-memory { fill: var(--memory-bar); rx: 2; }
+.call-bar { cursor: pointer; outline: none; }
+.call-hit { fill: transparent; }
+.call-bar:is(:hover, :focus, [data-selected]) .call-hit {
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  rx: 3;
+}
+
+#hakimi-call-selection { min-height: 1.5em; margin-top: 8px; font-weight: 500; color: var(--ink); }
+
+#hakimi-call-summary, #hakimi-usage-summary, #agy-account {
+  margin-top: 10px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+/* QQ-style Sticker Gallery */
+.sticker-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(146px, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.sticker-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-elevated);
+  overflow: hidden;
+  transition: border-color 0.16s var(--ease), transform 0.16s var(--ease), box-shadow 0.16s var(--ease);
+}
+
+.sticker-card:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-sm);
+}
+
+.sticker-thumb {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  background: var(--bg-subtle);
+  border-bottom: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.sticker-thumb img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  display: block;
+  border-radius: 4px;
+}
+
+.sticker-badge {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  max-width: calc(100% - 12px);
+  padding: 2px 6px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink-2);
+  background: color-mix(in srgb, var(--bg-elevated) 86%, transparent);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(6px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sticker-badge.is-global {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+}
+
+.sticker-meta {
+  padding: 8px 8px 4px;
+  text-align: center;
+}
+
+.sticker-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sticker-sub {
+  font-size: 11px;
+  color: var(--ink-3);
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.sticker-tags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 5px;
+}
+
+.sticker-tag {
+  font-size: 10.5px;
+  line-height: 1.3;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sticker-desc {
+  font-size: 11px;
+  color: var(--ink-2);
+  margin-top: 4px;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.sticker-edit-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px 8px 8px;
+}
+
+.sticker-edit-form input {
+  min-height: 32px;
+  padding: 4px 8px;
+  font-size: 12.5px;
+}
+
+.sticker-card-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 6px 8px 8px;
+  margin-top: auto;
+}
+
+.sticker-card-actions button {
+  min-height: 28px;
+  height: 28px;
+  padding: 0 6px;
+  font-size: 12px;
+  border-radius: 6px;
+}
+
+.sticker-card-actions button.danger {
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 35%, var(--border));
+  background: var(--danger-soft);
+}
+
+.sticker-card-actions button.danger.confirming {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.sticker-empty {
+  margin-top: 14px;
+  padding: 24px 16px;
+  text-align: center;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-sm);
+  color: var(--ink-3);
+  font-size: 13px;
+}
+
+.imgpool-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.imgpool-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-2, var(--bg));
+}
+
+.imgpool-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 160px;
+}
+
+.imgpool-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  font-size: 13.5px;
+}
+
+.imgpool-pill {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.imgpool-pill.is-ready {
+  background: color-mix(in srgb, #16a34a 15%, transparent);
+  color: #16a34a;
+}
+
+.imgpool-pill.is-cooldown {
+  background: color-mix(in srgb, #d97706 16%, transparent);
+  color: #d97706;
+}
+
+.imgpool-pill.is-off {
+  background: color-mix(in srgb, var(--ink-3) 18%, transparent);
+  color: var(--ink-3);
+}
+
+.imgpool-meta {
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.imgpool-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.imgpool-import {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.imgpool-import textarea {
+  min-height: 76px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+}
+
+.charref-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.charref-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-2, var(--bg));
+  font-size: 11px;
+  color: var(--ink-2);
+}
+
+.charref-card img {
+  width: 100%;
+  height: 76px;
+  object-fit: contain;
+  border-radius: 6px;
+  background: #fff;
+}
+
+/* AGY iframe */
+.agy-frame {
+  display: block;
+  width: 100%;
+  height: min(76vh, 980px);
+  min-height: 600px;
+  margin-top: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: #0a0c10;
+}
+
+/* Floating Status Toast */
+#status {
+  position: fixed;
+  z-index: 90;
+  right: 20px;
+  bottom: 20px;
+  max-width: min(32rem, calc(100vw - 32px));
+  padding: 11px 16px;
+  border-radius: 10px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--accent);
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 500;
+  box-shadow: var(--shadow-md);
+  backdrop-filter: blur(12px);
+  pointer-events: none;
+}
+
+#status:empty { display: none; }
+#status[data-error="true"] {
+  border-color: var(--danger);
+  background: var(--bg-elevated);
+  color: var(--danger);
+}
+
+/* Webproxy status bar */
+#web-status[data-error="true"] { color: var(--danger); }
+
+/* Responsive Mobile Drawer & Touch Targets */
+@media (max-width: 860px) {
+  .topbar {
+    height: auto;
+    min-height: var(--header-h);
+    padding: 8px 12px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .topbar-left { flex: 1 1 auto; }
+  .header-actions {
+    width: 100%;
+    justify-content: flex-start;
+    gap: 6px;
+    padding-top: 2px;
+  }
+  .menu-btn { display: inline-flex; }
+  .brand-crumb { display: none; }
+  .workspace { display: block; }
+
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    height: 100dvh;
+    width: min(276px, 82vw);
+    z-index: 70;
+    transform: translateX(-104%);
+    transition: transform 0.24s var(--ease);
+    box-shadow: var(--shadow-md);
+    padding-top: 14px;
+  }
+
+  .sidebar.open { transform: translateX(0); }
+  .sidebar-mobile-head { display: flex; }
+
+  main { padding: 14px 12px 84px; }
+  main > article { padding: 18px 16px; border-radius: 10px; }
+  .grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+
+  main input:not([type="checkbox"]),
+  main textarea,
+  main select {
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  main button { min-height: 42px; }
+
+  .toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+  }
+
+  .toolbar > select,
+  .toolbar > input,
+  .toolbar label {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .header-actions { gap: 6px; }
+  #chat-toggle { padding: 0 10px; font-size: 12.5px; }
+  #restart { padding: 0 10px; font-size: 12.5px; }
+  .account a { padding: 0 9px; font-size: 12.5px; }
+
+  /* Mobile Permissions: full 5-column fit with circle checkmarks, zero scroll */
+  #permissions { padding: 16px 12px; }
+
+  #permissions .table-wrap { overflow-x: auto; }
+
+  #permissions table {
+    table-layout: fixed;
+    width: 100%;
+    font-size: 12.5px;
+  }
+
+  #permissions thead th {
+    padding: 8px 2px;
+    font-size: 11px;
+    line-height: 1.25;
+    white-space: normal;
+  }
+
+  #permissions thead th:first-child { padding-left: 10px; text-align: left; }
+  #permissions thead th:nth-child(2) { width: 42px; }
+  #permissions thead th:nth-child(3) { width: 48px; }
+  #permissions thead th:nth-child(4) { width: 48px; }
+  #permissions thead th:nth-child(5) { width: 52px; }
+
+  #permissions tbody td {
+    padding: 9px 3px;
+    white-space: normal;
+  }
+
+  #permissions tbody td:first-child {
+    padding-left: 10px;
+    padding-right: 6px;
+    line-height: 1.35;
+    word-break: break-word;
+  }
+
+  #permissions .perm-lock {
+    font-size: 10.5px;
+    line-height: 1.15;
+    padding: 2px 3px;
+    max-width: 44px;
+    white-space: normal;
+    text-align: center;
+  }
+
+  #permissions .table-wrap select {
+    width: 100%;
+    min-width: 0;
+    min-height: 30px;
+    font-size: 11px;
+    padding: 2px 1px;
+  }
+
+  .sticker-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .sticker-card-actions button {
+    min-height: 32px;
+    height: 32px;
+    font-size: 12px;
+  }
+
+  #status { right: 12px; bottom: 12px; left: 12px; max-width: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+</style>
+<script src="/settings.js" defer></script>
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <div class="topbar-left">
+      <button type="button" class="menu-btn" id="drawer-open" aria-label="打开导航菜单" aria-expanded="false" aria-controls="sidebar-nav">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <div class="brand">
+        <img class="brand-avatar" src="/avatar.png" alt="Hakimi" width="30" height="30">
+        <div class="brand-text">
+          <h1 class="brand-title">Hakimi 控制台</h1>
+          <span class="brand-crumb" id="header-crumb">群聊活跃度</span>
+        </div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="chat-toggle" type="button" role="switch" aria-checked="false" aria-label="QQ 聊天" disabled>聊天：读取中</button>
+      <button id="restart" type="button" disabled>重启 Hakimi</button>
+      <button id="theme-toggle" type="button" class="theme-btn" aria-label="切换明暗主题" title="切换明暗主题">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+      <!-- public-account -->
+    </div>
+  </header>
+
+  <div class="drawer-backdrop" id="drawer-backdrop"></div>
+
+  <div class="workspace">
+    <aside class="sidebar" id="sidebar-nav" aria-label="控制面板导航">
+      <div class="sidebar-mobile-head">
+        <span>Hakimi 导航</span>
+        <button type="button" class="theme-btn" id="drawer-close" aria-label="关闭菜单">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <section class="nav-section" data-menu="chat">
+        <div class="nav-section-label">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          聊天与互动
+        </div>
+        <div class="nav-list">
+          <a data-page href="#group_chat" aria-current="page">群聊活跃度</a>
+          <a data-page href="#wakeup">唤醒概率</a>
+          <a data-page href="#poke">戳一戳</a>
+          <a data-page href="#group_rates">逐群设置</a>
+          <a data-page href="#poke_rates">逐 QQ 号</a>
+          <a data-page href="#scope">接入与过滤</a>
+        </div>
+      </section>
+
+      <section class="nav-section" data-menu="tools">
+        <div class="nav-section-label">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          工具与权限
+        </div>
+        <div class="nav-list">
+          <a data-page href="#permissions">功能权限</a>
+          <a data-page href="#media">图片与表情包</a>
+        </div>
+      </section>
+
+      <section class="nav-section" data-menu="model">
+        <div class="nav-section-label">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg>
+          模型与记忆
+        </div>
+        <div class="nav-list">
+          <a data-page href="#model">模型与搜索</a>
+          <a data-page href="#persona">人设</a>
+          <a data-page href="#context">上下文与会话</a>
+          <a data-page href="#memory">记忆与历史</a>
+          <a data-page href="#webproxy">网页反代</a>
+        </div>
+      </section>
+
+      <section class="nav-section" data-menu="usage">
+        <div class="nav-section-label">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg>
+          统计与账号
+        </div>
+        <div class="nav-list">
+          <a data-page href="#usage">调用与费用</a>
+          <a data-page href="#quota">AGY 官方额度</a>
+          <a data-page href="#agy">AGY 切号</a>
+        </div>
+      </section>
+    </aside>
+
+    <main id="main-content">
+      <article id="scope" hidden>
+        <h2>接入与过滤</h2>
+        <p class="hint">启用名单后，名单外的聊天消息不会进入 Hakimi 回复或本地归档。开启名单但留空，会关闭该类聊天。非管理员的斜杠命令会被静默忽略。</p>
+        <fieldset disabled>
+          <div class="grid">
+            <div class="stack">
+              <label><input type="checkbox" name="GROUP_WHITELIST_ENABLED"> 只接收指定群聊</label>
+              <label>允许的群号 <textarea rows="3" name="GROUP_WHITELIST_IDS" placeholder="可用逗号或换行分隔"></textarea></label>
+            </div>
+            <div class="stack">
+              <label><input type="checkbox" name="DM_WHITELIST_ENABLED"> 只接收指定私聊</label>
+              <label>允许私聊的 QQ 号 <textarea rows="3" name="DM_WHITELIST_IDS" placeholder="管理员也要在名单中才可私聊"></textarea></label>
+            </div>
+          </div>
+          <div class="actions"><button type="button" class="primary" data-save="scope">保存接入范围</button></div>
+        </fieldset>
+        <section id="message_filters">
+          <h2>消息过滤</h2>
+          <p class="hint">对群聊和私聊生效。命中任一规则的消息不回复、不归档，也不通过历史回填进上下文。</p>
+          <fieldset disabled>
+            <div class="grid">
+              <label>忽略这些 QQ 号 <textarea name="ignored_accounts" rows="4" placeholder="用逗号或换行分隔" maxlength="4000"></textarea></label>
+              <label>忽略包含这些关键词的消息 <textarea name="ignored_keywords" rows="4" placeholder="每行一个关键词；不区分大小写" maxlength="4000"></textarea></label>
+            </div>
+            <div class="stack">
+              <label><input type="checkbox" name="ignore_foreign_slash"> 忽略群里不是发给哈基米的斜杠命令<small>熟悉的 /img 和 /quiet 可直接用；其他群斜杠命令须 @ 哈基米或引用它的消息。</small></label>
+            </div>
+            <div class="actions"><button type="button" class="primary" data-save="message_filters">保存消息过滤</button></div>
+          </fieldset>
+          <p class="hint" style="margin-top:14px">管理员可发 <code>/quiet 秒数</code> 暂停接收群聊和私聊，<code>/quiet</code> 查状态，<code>/quiet 0</code> 提前恢复。</p>
+        </section>
+      </article>
+
+      <article id="group_chat">
+        <h2>群聊活跃度</h2>
+        <p class="hint">设置普通群消息触发插话的概率和频率。@、引用和关键词有自己的唤醒规则。</p>
+        <fieldset data-group-settings disabled>
+          <div class="grid">
+            <label><input type="checkbox" name="GUARD_AMBIENT_LISTEN"> 允许群聊自动插话</label>
+            <label>活跃度：普通群消息触发概率（%） <input type="number" name="GROUP_AMBIENT_REPLY_PERCENT" min="0" max="100" required></label>
+          </div>
+          <h3>普通文字发言频率</h3>
+          <p class="hint">限制抽中后实际发起的回复；两项填 0 均代表不限。带文字的混合消息也按这里计算。</p>
+          <div class="grid">
+            <label>自动回复最短间隔（秒） <input type="number" name="GROUP_AMBIENT_TEXT_MIN_GAP_SECS" min="0" max="86400" step="any" required></label>
+            <label>每群每小时最多自动回复次数 <input type="number" name="GROUP_AMBIENT_TEXT_MAX_PER_HOUR" min="0" max="3650" required></label>
+          </div>
+          <h3>未点名纯图片与活跃续聊</h3>
+          <p class="hint">纯图片仍参与同一次抽签，频率单独计算；活跃续聊不会额外提高抽签概率。</p>
+          <div class="grid" id="ambient-media-defaults">
+            <label>未点名纯图片的最短派发间隔（秒） <input type="number" name="GUARD_AMBIENT_GAP_SECS" min="0" max="86400" step="any" required></label>
+            <label>每群每小时最多派发纯图片次数 <input type="number" name="GUARD_AMBIENT_MAX_PER_HOUR" min="0" max="3650" required></label>
+            <label><input type="checkbox" name="GUARD_AMBIENT_BACKOFF"> 连续不回复时延长纯图片派发间隔</label>
+            <label>纯图片派发间隔上限（秒） <input type="number" name="GUARD_AMBIENT_MAX_GAP_SECS" min="0" max="86400" step="any" required></label>
+            <label>活跃续聊窗口（秒） <input type="number" name="ACTIVE_CONV_WINDOW_SECS" min="0" max="86400" step="any" required></label>
+            <label>纯图片活跃期上限选项 <input type="number" name="ACTIVE_CONV_MAX_PER_WINDOW" min="0" max="3650" required><small>填 0 免除活跃期的纯图片小时上限；填正数仍沿用每小时上限。</small></label>
+          </div>
+          <div class="actions"><button type="button" class="primary" data-save="group_chat">保存群聊活跃度</button></div>
+        </fieldset>
+        <div class="related"><a href="#group_rates">给单个群设置活跃度</a><a href="#wakeup">设置 @、引用和关键词唤醒</a></div>
+      </article>
+
+      <article id="wakeup" hidden>
+        <h2>唤醒概率</h2>
+        <p class="hint">同时命中多项时，按「引用 → @ → 关键词」只抽一次。没抽中就静默；逐 QQ 号的设置优先。</p>
+        <fieldset data-group-settings disabled>
+          <div class="grid">
+            <label>@ Hakimi 响应概率（%） <input type="number" name="GROUP_MENTION_RESPONSE_PERCENT" min="0" max="100" required></label>
+            <label>引用 Hakimi 回复的响应概率（%） <input type="number" name="GROUP_REPLY_RESPONSE_PERCENT" min="0" max="100" required></label>
+            <label>关键词和点名响应概率（%） <input type="number" name="GROUP_KEYWORD_RESPONSE_PERCENT" min="0" max="100" required></label>
+            <label>直接点名词 <input type="text" maxlength="400" name="BOT_CALL_NAMES"><small>命中后视为直接叫机器人；用英文逗号分隔。</small></label>
+            <label>关键词唤醒 <input type="text" maxlength="400" name="BOT_SOFT_CALL_CUES"><small>匹配后按关键词概率抽签；留空关闭此类触发。</small></label>
+          </div>
+          <div class="actions"><button type="button" class="primary" data-save="group_chat">保存唤醒规则</button></div>
+        </fieldset>
+        <div class="related"><a href="#poke">设置戳一戳唤醒</a><a href="#poke_rates">给单个 QQ 号设置响应概率</a></div>
+      </article>
+
+      <article id="poke" hidden>
+        <h2>戳一戳</h2>
+        <p class="hint">全局规则适用于群聊和私聊。先抽是否响应，抽中才决定走模型还是轻回复。</p>
+        <fieldset data-group-settings disabled>
+          <div class="grid">
+            <label><input type="checkbox" name="QQ_POKE_WAKEUP"> 响应戳一戳<small>群聊、私聊都适用。仅响应戳到 Hakimi 的通知，受聊天范围和静默限制。同一会话内，普通用户 2 秒内的连续戳一戳合并为一次；管理员不参与折叠。</small></label>
+            <label>戳一戳响应概率（%） <input type="number" name="QQ_POKE_RESPONSE_PERCENT" min="0" max="100" required><small>抽中才响应，之后再决定调用模型还是轻回复。</small></label>
+            <label>戳一戳会话冷却（秒） <input type="number" name="QQ_POKE_WAKEUP_COOLDOWN_SECS" min="0" max="86400" required><small>每个群聊或私聊分别计时，0 表示不限。轻互动和模型回复共用冷却，不影响 Hakimi 回戳。保存后重启 Hakimi 生效。</small></label>
+            <label>回复时回戳当前发言者的概率（%） <input type="number" name="QQ_REPLY_POKE_PERCENT" min="0" max="100" required><small>群聊、私聊都适用，受戳一戳权限及冷却约束。0 关闭概率回戳。保存后重启 Hakimi 生效。</small></label>
+          </div>
+          <h3>轻回复模式</h3>
+          <div class="grid">
+            <label><input type="checkbox" name="QQ_POKE_LIGHT_MODE"> 戳一戳轻回复模式<small>关闭后，戳一戳通过响应抽签和限流就直接走模型；模型额度不足时不回复。「响应戳一戳」关闭时，两种模式都不响应。</small></label>
+            <label>戳一戳调用模型的概率（%） <input type="number" name="QQ_POKE_MODEL_PERCENT" min="0" max="100" required><small>戳一戳已抽中响应且轻回复模式开启时，再按此概率抽模型。第二次未抽中或额度不足会使用回复池；0 表示只用短句。保存后重启 Hakimi 生效。</small></label>
+          </div>
+          <div class="related"><a href="#group_rates">为单个群开关轻回复</a><a href="#poke_replies">编辑轻回复池</a></div>
+          <details class="advanced">
+            <summary>每个 QQ 号的默认限流</summary>
+            <p class="hint">同一 QQ 号跨群聊和私聊合并计数，超限时静默。填 0 表示不限。</p>
+            <div class="grid">
+              <label>每个 QQ 号最短间隔（秒） <input type="number" name="QQ_POKE_SENDER_GAP_SECS" min="0" max="86400" required></label>
+              <label>每个 QQ 号每小时最多次数 <input type="number" name="QQ_POKE_SENDER_MAX_PER_HOUR" min="0" max="3650" required></label>
+            </div>
+            <div class="related"><a href="#poke_rates">单独调整某个 QQ 号</a></div>
+          </details>
+          <div class="actions"><button type="button" class="primary" data-save="group_chat">保存戳一戳规则</button></div>
+        </fieldset>
+        <section class="panel-section" id="poke_replies">
+          <h3>轻回复池与历史采样</h3>
+          <fieldset disabled>
+            <p class="hint">每次轻回复从池里等概率随机抽一条。历史采样只挑 Hakimi 已发过的群聊原句，一次调用模型；结果供预览，保存才生效。</p>
+            <div class="stack">
+              <label>挑选历史发言的提示词 <textarea name="prompt" rows="4" maxlength="2000" required></textarea></label>
+            </div>
+            <div class="actions"><button type="button" id="sample-poke-replies">让 Hakimi 从历史发言选句</button></div>
+            <p class="hint" id="poke-light-status" role="status" style="margin-top:8px"></p>
+            <div class="stack">
+              <label>轻回复池（每行一条，最多 120 条） <textarea name="replies" rows="14" maxlength="9720" required></textarea></label>
+            </div>
+            <div class="actions"><button type="button" class="primary" data-save="poke_replies">保存提示词和回复池</button></div>
+          </fieldset>
+        </section>
+      </article>
+
+      <article id="group_rates" hidden>
+        <h2>逐群设置</h2>
+        <p class="hint">选择群号或添加群后，可独立设置活跃度、发言频率和戳一戳轻回复模式。留空继承全局；填 0 会覆盖全局。保存后重启 Hakimi 生效。</p>
+        <fieldset disabled>
+          <div class="toolbar">
+            <label for="rate-group">群号</label>
+            <select id="rate-group"></select>
+            <input type="text" inputmode="numeric" id="new-rate-group" aria-label="新增群号" placeholder="输入其他群号">
+            <button type="button" id="add-rate-group">添加群</button>
+          </div>
+          <div class="grid" id="rate-fields"></div>
+          <div class="grid" id="rate-media-fields"></div>
+          <div class="actions">
+            <button type="button" class="primary" data-save="group_rates">保存逐群设置</button>
+            <button type="button" id="clear-rate-group" disabled>恢复此群全部继承</button>
+          </div>
+        </fieldset>
+        <div class="related"><a href="#group_chat">查看全局活跃度</a><a href="#poke">查看全局戳一戳规则</a></div>
+      </article>
+
+      <article id="poke_rates" hidden>
+        <h2>逐 QQ 号互动</h2>
+        <p class="hint">先从统计里找到常互动的 QQ 号，点「管理」直接修改；也可以自己输入 QQ 号。</p>
+        <section id="qq-interaction-stats" class="panel-section">
+          <h3>按 QQ 号统计</h3>
+          <div class="related"><a href="#qq-rate-settings">直接设置某个 QQ 号</a></div>
+          <p class="hint" style="margin-top:8px">唤醒统计实际派发给模型的消息；轻回复只统计成功发出的戳一戳短句。历史总量不拆分到个人，逐号统计从启用时开始。</p>
+          <div class="toolbar">
+            <label>统计时间 <select id="qq-stats-hours"><option value="1">最近 1 小时</option><option value="24" selected>最近 24 小时</option><option value="168">最近 7 天</option><option value="720">最近 30 天</option></select></label>
+            <label>查找 QQ 号 <input type="search" id="qq-stats-filter" inputmode="numeric" placeholder="筛选 QQ 号"></label>
+            <button type="button" id="refresh-qq-stats">刷新统计</button>
+          </div>
+          <p class="hint" id="qq-stats-summary" role="status" style="margin-top:10px"></p>
+          <div class="table-wrap qq-stats-table">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">QQ 号</th><th scope="col">互动合计</th><th scope="col">模型唤醒</th><th scope="col">群里点名</th><th scope="col">主动插话</th><th scope="col">私聊</th><th scope="col">戳醒模型</th><th scope="col">戳一戳轻回复</th><th scope="col">设置</th>
+                </tr>
+              </thead>
+              <tbody id="qq-stats-rows"></tbody>
+            </table>
+          </div>
+        </section>
+        <fieldset id="qq-rate-settings" class="panel-section" disabled>
+          <h3>逐号规则</h3>
+          <p class="hint">留空继承默认值；保存即生效。</p>
+          <div class="toolbar">
+            <label for="poke-rate-account">QQ 号</label>
+            <select id="poke-rate-account"></select>
+            <input type="text" inputmode="numeric" id="new-poke-rate-account" aria-label="新增 QQ 号" placeholder="输入 QQ 号">
+            <button id="add-poke-rate-account" type="button">添加 QQ 号</button>
+          </div>
+          <div id="poke-rate-fields" hidden>
+            <h3>聊天响应</h3>
+            <p class="hint">限流按 QQ 号合并群聊和私聊次数；不计戳一戳和功能指令。频率限制填 0 表示不限，概率填 0 表示不触发。群聊规则仍适用。</p>
+            <div class="grid">
+              <label>普通群消息插话概率（%） <input type="number" name="QQ_CHAT_SENDER_AMBIENT_PERCENT" min="0" max="100" data-inherit="继承所在群活跃度"></label>
+              <label>@／引用／关键词响应概率（%） <input type="number" name="QQ_CHAT_SENDER_DIRECT_PERCENT" min="0" max="100" data-inherit="继承对应的全局概率"></label>
+              <label>私聊响应概率（%） <input type="number" name="QQ_CHAT_SENDER_DM_PERCENT" min="0" max="100" data-inherit="默认 100"></label>
+              <label>聊天最短间隔（秒） <input type="number" name="QQ_CHAT_SENDER_GAP_SECS" min="0" max="86400" data-inherit="默认不限"></label>
+              <label>聊天每小时最多次数 <input type="number" name="QQ_CHAT_SENDER_MAX_PER_HOUR" min="0" max="3650" data-inherit="默认不限"></label>
+            </div>
+            <h3>戳一戳</h3>
+            <p class="hint">留空继承「群聊与活跃度」的全局默认值。限流填 0 表示不限，概率填 0 表示静默。</p>
+            <div class="grid">
+              <label>戳一戳响应概率（%） <input type="number" name="QQ_POKE_RESPONSE_PERCENT" min="0" max="100"></label>
+              <label>戳一戳最短间隔（秒） <input type="number" name="QQ_POKE_SENDER_GAP_SECS" min="0" max="86400"></label>
+              <label>戳一戳每小时最多次数 <input type="number" name="QQ_POKE_SENDER_MAX_PER_HOUR" min="0" max="3650"></label>
+            </div>
+          </div>
+          <div class="actions">
+            <button type="button" class="primary" data-save="poke_rates">保存逐 QQ 号设置</button>
+            <button id="clear-poke-rate-account" type="button" disabled>恢复此 QQ 号全部继承</button>
+          </div>
+        </fieldset>
+      </article>
+
+      <article id="permissions" hidden>
+        <h2>功能权限</h2>
+        <p class="hint">这里控制机器人可以执行的动作。群设置可覆盖全局规则；私聊使用全局规则。</p>
+        <p class="hint">群聊开字母：<code>/guess</code> 混合出题，<code>/guess phigros</code> 或 <code>/guess arcaea</code> 指定曲库。可在权限表内按群关闭。</p>
+        <p class="hint" id="admins"></p>
+        <fieldset disabled>
+          <div class="toolbar">
+            <label for="group">权限范围</label>
+            <select id="group"></select>
+            <input id="group-id" type="text" inputmode="numeric" aria-label="群号" placeholder="输入群号">
+            <button type="button" id="add-group">添加群覆盖</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">能力</th><th scope="col">启用</th><th scope="col">管理员</th><th scope="col">普通用户</th><th scope="col">机器人自主</th>
+                </tr>
+              </thead>
+              <tbody id="permissions-table"></tbody>
+            </table>
+          </div>
+          <div class="actions"><button type="button" class="primary" data-save="permissions">保存权限</button></div>
+        </fieldset>
+      </article>
+
+      <article id="persona" hidden>
+        <h2>提示词与人设</h2>
+        <p class="hint">编辑人设原稿。重启 Hakimi 时会同步给群聊和普通私聊。</p>
+        <fieldset disabled>
+          <div class="stack"><textarea id="prompt" aria-label="人设 Markdown" spellcheck="false"></textarea></div>
+          <div class="actions"><button type="button" class="primary" data-save="persona">保存人设</button></div>
+        </fieldset>
+      </article>
+
+      <article id="memory" hidden>
+        <h2>记忆与历史</h2>
+        <p class="hint">关掉归档和记忆不会删除已保存的数据，也不会改变 SnowLuma 的存储。</p>
+        <fieldset disabled>
+          <div class="stack">
+            <label><input type="checkbox" name="CHAT_HISTORY_ENABLED"> 启用聊天归档和历史回查</label>
+            <label><input type="checkbox" name="USER_MEMORY_ENABLED"> 启用长期记忆</label>
+            <label><input type="checkbox" name="MEMORY_GROUP_MEMORY_ENABLED"> 启用群聊长期记忆</label>
+          </div>
+          <div class="grid">
+            <label>历史保留天数 <input type="number" name="CHAT_HISTORY_RETENTION_DAYS" min="0" max="3650" required><small>0 表示不自动按天数清理。</small></label>
+          </div>
+          <div class="actions"><button type="button" class="primary" data-save="memory">保存记忆设置</button></div>
+        </fieldset>
+      </article>
+
+      <article id="media" hidden>
+        <h2>表情包与图片工具</h2>
+        <p class="hint">群聊里先 @ 哈基米，私聊直接发命令。角色与逐群授权在「功能权限」页。</p>
+        <fieldset disabled>
+          <div class="stack">
+            <label><input type="checkbox" name="MEDIA_STICKERS_ENABLED"> 启用表情包库</label>
+            <label><input type="checkbox" name="MEDIA_TRANSFORM_ENABLED"> 启用图片处理 /img</label>
+            <label><input type="checkbox" name="MEDIA_MODEL_STICKERS_ENABLED"> 允许模型自动挑表情</label>
+            <label>模型可以挑表情的概率（%） <input type="number" name="MEDIA_MODEL_STICKER_PERCENT" min="0" max="100" required><small>每轮聊天独立抽样；命中后模型也可以不发。</small></label>
+            <label><input type="checkbox" name="MEDIA_MODEL_STICKERS_CHAT"> 模型可选当前会话库</label>
+            <label><input type="checkbox" name="MEDIA_MODEL_STICKERS_GLOBAL"> 模型可选全局库</label>
+            <label><input type="checkbox" name="IMAGE_GEN_ENABLED"> 启用 AI 绘图与改图（GPT Image）<small>关闭后模型不再调用绘图指令，保存即生效（免重启）；角色与逐群权限在「功能权限」页调整。</small></label>
+          </div>
+          <div class="grid">
+            <label>普通群友每日画图上限 <input type="number" name="IMAGE_GEN_USER_DAILY_LIMIT" min="0" max="100" required><small>管理员不限；0 表示不限。</small></label>
+            <label>单群每日画图上限 <input type="number" name="IMAGE_GEN_GROUP_DAILY_LIMIT" min="0" max="500" required><small>0 表示不限。</small></label>
+            <label>单群每日自主画图上限 <input type="number" name="IMAGE_GEN_AUTO_DAILY_LIMIT" min="0" max="50" required><small>模型兴起自主画图上限；0 表示禁止自主画图。</small></label>
+            <label>自主画图冷却（秒） <input type="number" name="IMAGE_GEN_AUTO_COOLDOWN_SECS" min="0" max="86400" required><small>默认 1800 秒（30 分钟）。</small></label>
+          </div>
+          <div class="actions"><button type="button" class="primary" data-save="media">保存媒体设置</button></div>
+        </fieldset>
+        <div class="stack panel-section">
+          <p><strong>智能表情包（全量走模型）：</strong>附图或引用图片后直接自然聊天就行，例如「帮我把这张图收进表情包」「发个震惊的猫」「你存了哪些表情」「把猫猫震惊删掉」。模型会自主审图、打标签与去重，平时看到好图也会按每日配额自主偷图。</p>
+          <p><strong>可视化排行榜 &amp; AI 绘图：</strong>群里直接说「看看今天的水群榜 / 揉耳朵榜 / 夜猫子榜 / 斗图榜」即可生成高清榜单卡片；说「帮我画一张……」或引用图说「把这张改成像素风」即可后台异步调用 GPT Image 出图。</p>
+          <p><strong>图片处理（零模型消耗）：</strong><code>/img flip x</code> 左右翻转、<code>/img flip y</code> 上下翻转、<code>/img mirror left</code> 用左半补右半（也可选 right、top、bottom）、<code>/img rotate 90</code> 顺时针旋转、<code>/img resize 512</code> 等比缩放、<code>/img crop x y 宽 高</code> 按像素裁剪。</p>
+          <p class="hint">支持静图和 GIF 动图。GIF 处理可接收最多 12 MiB、160 帧，累计最多 4800 万像素；处理结果最多 6 MiB。/img 不占普通聊天限额，也不进入后续模型上下文。</p>
+        </div>
+        <section id="image-gen-pool">
+          <h2>AI 绘图账号池（GPT Image · 官方 Codex OAuth）</h2>
+          <div class="toolbar">
+            <span class="hint" id="imgpool-summary" style="margin:0">读取中…</span>
+            <button type="button" id="refresh-imgpool">刷新状态</button>
+          </div>
+          <div class="imgpool-list" id="imgpool-list"></div>
+          <p class="sticker-empty" id="imgpool-empty" hidden>尚未添加 GPT Plus 绘图账号。下方可直接导入 Refresh Token，或在项目目录运行 <code>python3 codex_image_gen.py login plus-1</code> 扫码登录。</p>
+          <form class="imgpool-import" id="imgpool-import-form">
+            <div class="grid">
+              <label>账号别名 <input type="text" id="imgpool-name" placeholder="例如 plus-1" maxlength="32" required></label>
+            </div>
+            <label>Refresh Token 或完整 auth.json 内容 <textarea id="imgpool-cred" placeholder="粘贴 Refresh Token（rt_...）或 ~/.codex/auth.json 全文；导入后自动换取令牌并以 0600 落盘，页面永不回显明文" required></textarea></label>
+            <div class="actions">
+              <button type="submit" class="primary" id="imgpool-import-btn">导入并验证账号</button>
+            </div>
+          </form>
+          <div id="charref-box" hidden style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">
+            <p class="hint" style="margin:0"><strong>哈基米形象参考切图（按需自动挂载）：</strong>画头像用 <code>face</code>、常规用 <code>front</code>、原皮全身用 <code>outfit</code>、侧/背用 <code>side</code>/<code>back</code>。</p>
+            <div class="charref-strip" id="charref-strip"></div>
+          </div>
+        </section>
+        <section id="sticker-library">
+          <h2>已收藏的表情</h2>
+          <div class="toolbar">
+            <label>表情库 <select id="sticker-scope"><option value="all">全部库</option></select></label>
+            <label>搜索备注 <input type="search" id="sticker-filter" placeholder="输入表情名称筛选"></label>
+            <button type="button" id="refresh-stickers">刷新列表</button>
+          </div>
+          <p class="hint" id="sticker-summary" style="margin-top:10px"></p>
+          <div class="sticker-grid" id="sticker-grid"></div>
+          <p class="sticker-empty" id="sticker-empty" hidden>还没有收藏的表情。</p>
+        </section>
+      </article>
+
+      <article id="model" hidden>
+        <h2>模型、思考强度与联网搜索</h2>
+        <p class="hint">留空时沿用 Antigravity 所选模型。选择后用作 QQ 会话启动或恢复时的默认模型；不同模型可用的思考档位可能不同。</p>
+        <fieldset disabled>
+          <div class="stack">
+            <label>QQ 聊天 Agent <select name="AGY_CHAT_PROFILE"><option value="default">Default（agy 默认 Agent）</option><option value="custom">Custom（精简聊天）</option></select><small>同时适用于群聊和私聊。Custom 保留 Hakimi 人设、规则和聊天上下文，移除 agy 默认提示词和工具；可单独放行联网搜索。保存后重启 Hakimi，换档时会开启新会话；长期记忆保留。</small></label>
+            <label><input type="checkbox" name="AGY_CHAT_WEB_SEARCH"> 按需联网搜索<small>Default 和 Custom 都适用。私聊或群聊明确叫到 Hakimi 时，Custom 会在问题需要公开资料时主动查证，不用特意说「帮我搜」。仍受「功能权限」里的联网搜索规则限制。保存模型设置后重启 Hakimi 生效。</small></label>
+            <label>默认回复模型 <input type="text" name="AGY_MODEL" list="available-models" maxlength="160" placeholder="沿用 Antigravity 模型"><datalist id="available-models"></datalist></label>
+            <label>后台记忆模型 <input type="text" name="MEMORY_MODEL" list="available-models" maxlength="160" placeholder="gemini-4-hydrogen"><small>记忆抽取与整理用的模型。默认 gemini-4-hydrogen（免费档），改成 neon 会占 Pro 额度。</small></label>
+            <div><button type="button" id="load-models">从 Antigravity 读取模型</button></div>
+          </div>
+          <div class="grid">
+            <label>普通聊天 <select name="AGY_THOUGHT_LEVEL"><option value="low">低</option><option value="medium">中</option><option value="high">高</option><option value="xhigh">极高</option><option value="max">最大</option></select></label>
+            <label>群聊自动插话 <select name="AGY_LURK_THOUGHT_LEVEL"><option value="low">低</option><option value="medium">中</option><option value="high">高</option><option value="xhigh">极高</option><option value="max">最大</option></select></label>
+            <label>管理员任务 <select name="AGY_TASK_THOUGHT_LEVEL"><option value="low">低</option><option value="medium">中</option><option value="high">高</option><option value="xhigh">极高</option><option value="max">最大</option></select></label>
+          </div>
+          <div class="actions"><button type="button" class="primary" data-save="model">保存模型设置</button></div>
+        </fieldset>
+      </article>
+
+      <article id="webproxy" hidden>
+        <h2>网页端反代</h2>
+        <p class="hint">把 gemini.google.com 的<strong>网页端额度</strong>（Google AI Pro 订阅）反代成 OpenAI 兼容接口，只在 <strong>Antigravity 额度耗尽时</strong>顶上去。下面的开关决定顶不顶：关着就是备胎，打开就是自动接管。未填 Cookie 时只有匿名档（3.6 Flash / 3.5 Flash-Lite）。</p>
+        <fieldset disabled>
+          <div class="stack">
+            <label><input type="checkbox" name="WEB_TAKEOVER" id="web-takeover"> <strong>agy 额度耗尽时，由网页反代接管</strong>（聊天 + 记忆）<small>勾上立即生效，不用重启任何服务。agy 还有额度时它完全待命：不占额度、不影响正常回话。一旦 5 小时/周窗口耗尽，群消息和记忆整理自动改走网页端；额度恢复后自动切回 agy。不勾则额度耗尽时保持安静（只给管理员发提醒）。</small></label>
+          </div>
+          <p class="hint" id="web-takeover-state">接管状态：读取中…</p>
+          <div class="grid">
+            <label>聊天模型 <input type="text" name="WEB2API_CHAT_MODEL" list="web-models" maxlength="160" placeholder="gemini-4-hydrogen"><datalist id="web-models"></datalist></label>
+            <label>兜底记忆模型 <input type="text" name="WEB2API_MEMORY_MODEL" list="web-models" maxlength="160" placeholder="gemini-4-hydrogen"></label>
+          </div>
+          <p class="hint">没填 Cookie 时只有匿名档（gemini-3.6-flash / gemini-3.5-flash-lite）；<code>gemini-4-hydrogen</code> 这档必须填了 Cookie 才会出话。</p>
+          <div class="actions">
+            <button type="button" class="primary" data-save="webproxy">保存反代设置</button>
+            <button type="button" id="web-refresh">刷新状态</button>
+            <button type="button" id="web-test">连通性测试</button>
+          </div>
+        </fieldset>
+        <div class="stack panel-section">
+          <p class="hint" id="web-status" role="status">读取中…</p>
+          <p class="hint">Cookie 保活：贴完自动跑一轮，之后可由 <code>hakimi-web2api-keepalive.timer</code> 定时经本地代理打一次 <code>RotateCookies</code> 轮换 <code>__Secure-1PSIDTS</code> 并写回反代库，失效立刻 QQ 通知管理员。</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">出口</th><th scope="col">在飞</th><th scope="col">分钟</th><th scope="col">小时</th></tr></thead>
+              <tbody id="web-slots"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="stack panel-section">
+          <label>登录 Cookie <textarea rows="4" name="web_cookie" placeholder="__Secure-1PSID=...; __Secure-1PSIDTS=...; SAPISID=...; OSID=..."></textarea><small>从已登录 gemini.google.com 的浏览器 F12 → 网络 → 任一请求的 Cookie 请求头整行复制。只需填一次，保存在反代自己的库里；换了登录态再填。</small></label>
+          <div class="grid">
+            <label>标签 <input type="text" name="web_label" maxlength="60" placeholder="hakimi-pro"></label>
+            <label>账号序号 <input type="number" name="web_authuser" min="0" max="9" value="0"><small>浏览器多号登录时地址栏 /u/N 的 N，单号填 0。</small></label>
+          </div>
+          <div class="actions"><button type="button" id="web-save-cookie">保存 Cookie</button></div>
+        </div>
+      </article>
+
+      <article id="usage" hidden>
+        <h2>调用、Token 与费用</h2>
+        <div class="toolbar">
+          <button id="refresh-usage" type="button">刷新统计</button>
+          <a href="#quota" class="hint" style="margin-left:4px">查看 AGY 官方额度</a>
+        </div>
+        <p class="hint" style="margin-top:10px">最近 24 小时，来自 Hakimi 的 Token 账本，包含聊天与记忆任务。统计范围以账本记录为准。</p>
+        <h3>模型调用次数</h3>
+        <p class="hint">聊天含历史回查；后台记忆含提取与整理；未入账的失败请求不计。</p>
+        <div class="toolbar">
+          <label>统计粒度 <select id="hakimi-call-period" disabled><option value="hourly">最近 24 小时 · 按小时</option><option value="daily">最近 30 天 · 按天</option></select></label>
+        </div>
+        <p id="hakimi-call-window" class="hint" style="margin-top:8px"></p>
+        <p id="hakimi-call-summary" role="status"></p>
+        <figure id="hakimi-call-chart" hidden>
+          <figcaption class="call-legend"><span>聊天</span><span>后台记忆</span></figcaption>
+          <div class="table-wrap"><svg id="hakimi-hourly-bars" viewBox="0 0 720 220" aria-label="最近 24 小时模型调用堆叠柱状图（北京时间）"></svg></div>
+          <p id="hakimi-call-selection" class="hint" aria-live="polite"></p>
+        </figure>
+        <details>
+          <summary>展开明细</summary>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">时间段（北京时间）</th><th scope="col">聊天</th><th scope="col">后台记忆</th><th scope="col">合计</th><th scope="col" id="hakimi-call-tokens" hidden>Token 合计</th>
+                </tr>
+              </thead>
+              <tbody id="hakimi-call-rows"></tbody>
+            </table>
+          </div>
+        </details>
+        <h3>聊天唤醒次数与原因</h3>
+        <p class="hint">统计通过过滤并实际派发给 Hakimi 的聊天。后台记忆、功能指令和戳一戳的预设短句不计；此表从启用时起记录，今天和最近 30 天按北京时间自然日统计。</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th scope="col">唤醒原因</th><th scope="col">最近 1 小时</th><th scope="col">最近 24 小时</th><th scope="col">今天</th><th scope="col">最近 30 天</th></tr>
+            </thead>
+            <tbody id="hakimi-wakeups"></tbody>
+          </table>
+        </div>
+        <h3>按模型用量与等效 API 计费</h3>
+        <p class="hint">默认最近 24 小时。自选范围按北京时间自然日统计，含起止日期；查到今天时计到查询时刻。</p>
+        <form id="hakimi-model-range">
+          <fieldset disabled>
+            <div class="toolbar">
+              <label>开始日期 <input id="hakimi-range-start" type="date" required></label>
+              <label>结束日期 <input id="hakimi-range-end" type="date" required></label>
+              <button type="submit">查询范围</button>
+              <button type="button" id="hakimi-range-reset">恢复最近 24 小时</button>
+            </div>
+          </fieldset>
+        </form>
+        <p id="hakimi-usage-summary" role="status"></p>
+        <p class="hint" style="margin-top:4px">按 <a href="https://aistudio.google.com/docs/pricing" target="_blank" rel="noopener noreferrer">Gemini Developer API Standard</a> 付费单价折算，单位为美元，并非实际扣费。缺少单价或 Token 分项的记录不计入。</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th scope="col">模型</th><th scope="col">记录次数</th><th scope="col">Token 合计</th><th scope="col">等效 API 计费</th></tr>
+            </thead>
+            <tbody id="hakimi-usage-models"></tbody>
+          </table>
+        </div>
+      </article>
+
+      <article id="quota" hidden>
+        <h2>Antigravity 账号与官方额度</h2>
+        <p class="hint">来源：Antigravity CLI。每组模型共享额度；重置时间为北京时间。</p>
+        <div class="toolbar">
+          <button type="button" id="refresh-quota">刷新</button>
+          <p id="agy-account" role="status" style="margin:0"></p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th scope="col">模型组</th><th scope="col">额度周期</th><th scope="col">剩余额度</th><th scope="col">重置时间</th></tr>
+            </thead>
+            <tbody id="agy-quotas"></tbody>
+          </table>
+        </div>
+        <p class="hint" id="agy-quota-models" style="margin-top:12px"></p>
+      </article>
+
+      <article id="context" hidden>
+        <h2>上下文与会话</h2>
+        <p class="hint">这里设置每轮带入的群聊记录和提示词。群聊自动切会话的阈值可以在下方设置。</p>
+        <fieldset disabled>
+          <div class="grid">
+            <label>近期群消息条数 <input type="number" name="GROUP_HISTORY_COUNT" min="0" max="3650" required></label>
+            <label>规则提示词模式 <select name="BOT_PROMPT_MODE"><option value="lean">精简：已给过的规则按需重发</option><option value="full">完整：每轮重发规则</option></select></label>
+            <label><input type="checkbox" name="BOT_HISTORY_DELTA"> 群聊历史只补充新增消息</label>
+            <label>精简模式每隔多少轮重发规则（0 为不定期重发） <input type="number" name="BOT_PROMPT_REFRESH_TURNS" min="0" max="3650" required></label>
+          </div>
+          <div class="actions"><button type="button" class="primary" data-save="context">保存上下文</button></div>
+        </fieldset>
+        <section id="session">
+          <h2>会话寿命与自动压缩</h2>
+          <p class="hint">回收进程保留会话；重开会话会换用新的对话上下文。</p>
+          <fieldset disabled>
+            <h3>群聊自动切会话</h3>
+            <p class="hint">任一阈值达到后，下次群聊唤醒时开启新模型会话，近期消息和相关记忆仍会带入。填 0 关闭对应阈值；不影响私聊和下方的自动压缩。</p>
+            <div class="grid">
+              <label>每个群聊会话的消息数上限（轮） <input type="number" name="group_session_max_turns" min="0" max="10000" required><small>只计送去模型的聊天轮数，群友普通发言未唤醒时不计。</small></label>
+              <label>群聊上下文长度上限（Token） <input type="number" name="group_session_max_tokens" min="0" max="2000000" required><small>按上一轮报告的上下文使用量判断。</small></label>
+            </div>
+            <div class="grid">
+              <label>空闲多久回收会话进程（分钟） <input type="number" name="agent_session_idle_timeout_mins" min="0" required></label>
+              <label>空闲多久重开会话（分钟） <input type="number" name="reset_on_idle_mins" min="0" required></label>
+              <label><input type="checkbox" name="enabled"> 启用上下文自动压缩</label>
+              <label>常规压缩阈值（Token） <input type="number" name="max_tokens" min="1" required></label>
+              <label>硬压缩阈值（Token） <input type="number" name="hard_max_tokens" min="1" required></label>
+              <label>常规压缩最短间隔（分钟） <input type="number" name="min_gap_mins" min="0" required></label>
+              <label>达到硬阈值时的最短间隔（分钟） <input type="number" name="hard_min_gap_mins" min="0" required></label>
+            </div>
+            <div class="actions"><button type="button" class="primary" data-save="session">保存会话设置</button></div>
+          </fieldset>
+        </section>
+      </article>
+
+      <article id="agy" hidden>
+        <h2>agy 订阅切号</h2>
+        <p class="hint">切换 Bot 使用的 AGY 账号，或管理现有账号槽位。只查额度可直接去 <a href="#quota">官方额度</a>。</p>
+        <iframe class="agy-frame" src="/agy/" title="agy 订阅切号" loading="lazy"></iframe>
+      </article>
+
+      <p id="status" role="status"></p>
+    </main>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,21 @@
+services:
+  snowluma:
+    image: motricseven7/snowluma:v2.4.2
+    container_name: hakimi-snowluma
+    restart: unless-stopped
+    shm_size: "1g"
+    cap_add:
+      - SYS_PTRACE
+    security_opt:
+      - seccomp=unconfined
+    ports:
+      - "127.0.0.1:3000:3000"   # OneBot 11 HTTP API
+      - "127.0.0.1:3001:3001"   # OneBot 11 WebSocket
+      - "127.0.0.1:5099:5099"   # SnowLuma WebUI
+      - "127.0.0.1:6081:6081"   # noVNC (optional)
+    volumes:
+      - ../snowluma/data:/app/data
+      - ../snowluma/qq-config:/app/.config
+      - ../snowluma/qq-share:/app/.local/share
+    environment:
+      - TZ=Asia/Shanghai

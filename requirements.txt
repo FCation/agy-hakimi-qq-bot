@@ -1,0 +1,2 @@
+# Core runtime only requires Pillow (all other modules use Python 3.9+ stdlib)
+Pillow>=10.0.0
